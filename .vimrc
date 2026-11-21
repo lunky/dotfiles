@@ -199,6 +199,7 @@ endif
 " Use the same symbols as TextMate for tabstops and EOLs
 set encoding=utf-8
 set listchars=tab:▸\ ,eol:¬,space:·,trail:·
+set signcolumn=yes
 
 
 " Set tabstop, softtabstop and shiftwidth to the same value
@@ -260,3 +261,21 @@ nmap <silent> ]g <Plug>(coc-diagnostic-next)
 nmap <leader>rn <Plug>(coc-rename)
 nmap <leader>ca <Plug>(coc-codeaction-cursor)
 nnoremap <silent> K :call CocActionAsync('doHover')<CR>
+nmap <leader>cl <Plug>(coc-codelens-action)
+nmap <leader>f <Plug>(coc-format)
+
+" coc popups: dark background so diagnostic text is readable
+" (the default links to Pmenu, which is light grey under yellow warning text)
+function! s:CocColors() abort
+  highlight CocFloating     ctermbg=236 ctermfg=252 guibg=#303030 guifg=#d0d0d0
+  highlight CocErrorFloat   ctermbg=236 ctermfg=210 guibg=#303030 guifg=#ff8787
+  highlight CocWarningFloat ctermbg=236 ctermfg=221 guibg=#303030 guifg=#ffd75f
+  highlight CocInfoFloat    ctermbg=236 ctermfg=117 guibg=#303030 guifg=#87d7ff
+  highlight CocHintFloat    ctermbg=236 ctermfg=151 guibg=#303030 guifg=#afd7af
+endfunction
+augroup coc_colors
+  autocmd!
+  autocmd ColorScheme * call s:CocColors()
+augroup END
+call s:CocColors()
+

@@ -10,3 +10,11 @@
 # Per-machine vim state
 .vim/views/
 .vim/.netrwhist
+# tmux-resurrect session snapshots
+.tmux/resurrect/
+
+# Vim swap, undo and history files, if they ever land in the repo
+*.swp
+*.swo
+*~
+.viminfo

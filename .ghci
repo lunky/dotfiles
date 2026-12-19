@@ -2,6 +2,7 @@
 :set prompt  "\x03BB "
 :set +s
 :set -fwarn-unused-binds -fwarn-unused-imports
+:seti -Wno-type-defaults
 -- :set -isrc
 -- :load Main
 :script ~/.ghci-hlint

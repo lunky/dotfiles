@@ -135,7 +135,7 @@ stacktest() {
         return 1
     fi
     proj=${cabal%.cabal}
-    ghcid --command "stack ghci ${proj} --test --main-is ${proj}:${proj}-test" --test 'main' --warning
+    ghcid --command "stack ghci ${proj} --test --main-is ${proj}:${proj}-test" --test 'main' --warning --restart=.ghcid-restart
 }
 
 # Machine-specific settings (not in the dotfiles repo) go in ~/.bashrc.local

@@ -1,6 +1,6 @@
-
+{
+  "codeLens.enable": true,
   "languageserver": {
-    "codeLens.enable": true,
     "haskell": {
       "command": "haskell-language-server-wrapper",
       "args": ["--lsp"],

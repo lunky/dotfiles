@@ -246,8 +246,10 @@ function! CheckBackspace() abort
   return !col || getline('.')[col - 1]  =~# '\s'
 endfunction
 
+" <Tab> accepts the highlighted completion (VS Code style), applying
+" auto-imports; move through the menu with <C-n> / <C-p>
 inoremap <silent><expr> <TAB>
-      \ coc#pum#visible() ? coc#pum#next(1) :
+      \ coc#pum#visible() ? coc#pum#confirm() :
       \ CheckBackspace() ? "\<Tab>" :
       \ coc#refresh()
 inoremap <expr><S-TAB> coc#pum#visible() ? coc#pum#prev(1) : "\<C-h>"
@@ -260,9 +262,56 @@ nmap <silent> [g <Plug>(coc-diagnostic-prev)
 nmap <silent> ]g <Plug>(coc-diagnostic-next)
 nmap <leader>rn <Plug>(coc-rename)
 nmap <leader>ca <Plug>(coc-codeaction-cursor)
+nmap <leader><tab> <Plug>(coc-codeaction-cursor)
 nnoremap <silent> K :call CocActionAsync('doHover')<CR>
 nmap <leader>cl <Plug>(coc-codelens-action)
 nmap <leader>f <Plug>(coc-format)
+nmap <leader>qf <Plug>(coc-fix-current)     " apply the fix for this line's warning in one step
+
+" \sb: stack build (regenerates kata.cabal), then restart HLS
+"-- nnoremap <leader>sb :!stack build --test --no-run-tests<CR>:CocRestart<CR>
+
+nnoremap <silent> <leader>sb :call <SID>StackBuild()<CR>
+
+nmap <silent> gy <Plug>(coc-type-definition) " jump to the type's definition
+xmap if <Plug>(coc-funcobj-i)                " text objects: vif / daf
+omap if <Plug>(coc-funcobj-i)                "   select or delete a whole function
+xmap af <Plug>(coc-funcobj-a)
+omap af <Plug>(coc-funcobj-a)
+
+" project root = the directory containing stack.yaml, searching upwards
+function! s:StackRoot() abort
+  let l:yaml = findfile('stack.yaml', expand('%:p:h') . ';')
+  return empty(l:yaml) ? '' : fnamemodify(l:yaml, ':p:h')
+endfunction
+
+" \sb: stack build in the background, then restart HLS if it succeeded
+function! s:StackBuildDone(root, job, status) abort
+  if a:status == 0
+    " restart ghcid (it watches this file via --restart=.ghcid-restart)
+    call writefile([localtime()], a:root . '/.ghcid-restart')
+    CocRestart
+    echo "stack build OK, HLS restarted"
+  else
+    echohl ErrorMsg
+    echo "stack build failed (exit " . a:status . "), see ghcid or :!stack build"
+    echohl None
+  endif
+endfunction
+
+function! s:StackBuild() abort
+  let l:root = s:StackRoot()
+  if empty(l:root)
+      echohl ErrorMsg | echo "no stack.yaml found above this file" | echohl None
+      return 
+  endif
+  echo "stack build running..."
+  call job_start(['stack', 'build', '--test', '--no-run-tests'], {
+        \ 'cwd': l:root,
+        \ 'out_io': 'null', 'err_io': 'null',
+        \ 'exit_cb': function('s:StackBuildDone', [l:root])})
+endfunction
+
 
 " coc popups: dark background so diagnostic text is readable
 " (the default links to Pmenu, which is light grey under yellow warning text)

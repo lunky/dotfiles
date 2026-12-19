@@ -140,3 +140,5 @@ stacktest() {
 
 # Machine-specific settings (not in the dotfiles repo) go in ~/.bashrc.local
 [ -f ~/.bashrc.local ] && . ~/.bashrc.local
+
+export PATH="$HOME/.bin:$PATH"
